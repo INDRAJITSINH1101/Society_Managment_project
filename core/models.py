@@ -1,5 +1,6 @@
 from django.db import models
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractUser,Group,Permission
+from django.contrib.auth.base_user import BaseUserManager
 
 # Create your models here.
 ADMIN = 1
@@ -14,11 +15,40 @@ ROLE_CHOICES = (
     (STAFF, 'Staff'),
 )
 
+class CustomUserManager(BaseUserManager):
+    def create_user(self, username, email, password, **extra_fields):
+      if not email:
+          raise ValueError(('The Email must be set'))
+      email = self.normalize_email(email)
+      user = self.model(username=username, email=email, **extra_fields)
+      user.set_password(password)
+      user.save()
+      return user
+
+    def create_superuser(self, username, email, password, **extra_fields):
+      extra_fields.setdefault('is_staff', True)
+      extra_fields.setdefault('is_superuser', True)
+      extra_fields.setdefault('is_active', True)
+      extra_fields.setdefault('role', ADMIN) 
+
+      if extra_fields.get('is_staff') is not True:
+          raise ValueError(('Superuser must have is_staff=True.'))
+      if extra_fields.get('is_superuser') is not True:
+          raise ValueError(('Superuser must have is_superuser=True.'))
+      if extra_fields.get('role') != ADMIN:
+          raise ValueError(('Superuser must have role=ADMIN.'))
+          
+      return self.create_user(username, email, password, **extra_fields)
+
 class User(AbstractUser):
   role = models.PositiveSmallIntegerField(choices=ROLE_CHOICES, default=MEMBER)
+  groups = models.ManyToManyField(Group, related_name='core_user_set', blank=True)
+  user_permissions = models.ManyToManyField(Permission, related_name='core_user_perm_set', blank=True)
 
-  class Mets:
-    verbos_name = "System User"
+  objects = CustomUserManager()
+
+  class Meta:
+    verbose_name = "System User"
 
 class Society(models.Model):
   name = models.CharField(max_length=100, unique=False)

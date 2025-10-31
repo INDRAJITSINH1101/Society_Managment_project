@@ -1,5 +1,16 @@
 from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import User,Society,BlockWing,Flat
+
+class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    @classmethod
+    def get_token(cls, user):
+        token = super().get_token(user)
+
+        token['role'] = user.role
+        token['is_staff'] = user.is_staff
+
+        return token
 
 class SocirtySerializer(serializers.ModelSerializer):
   class Meta:
