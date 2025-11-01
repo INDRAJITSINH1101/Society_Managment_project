@@ -15,5 +15,5 @@ class CustomResponse:
     return Response({
       "status":"Error",
       "message":message,
-      "data":[]
+      "data":data if data is not None else []
     }, status=http_status)

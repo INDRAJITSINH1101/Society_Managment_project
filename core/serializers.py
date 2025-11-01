@@ -32,3 +32,18 @@ class UserCreateSerializer(serializers.ModelSerializer):
   def create(self, validated_data):
     user = User.objects.create_user(**validated_data)
     return user
+  
+class BlockWingSerializer(serializers.ModelSerializer):
+  society_name = serializers.ReadOnlyField(source='society.name')
+  class Meta:
+    model = BlockWing
+    fields = ['id', 'society', 'society_name', 'name']
+    read_only_field = ['society_name']
+
+class FlatSerializer(serializers.ModelSerializer):
+  block_wing_name = serializers.ReadOnlyField(source='block_wing.name')
+  owner_username = serializers.ReadOnlyField(source='owner.username')
+  class Meta:
+    model = Flat
+    fields = ['id', 'block_wing', 'block_wing_name', 'flat_number', 'owner', 'owner_username']
+    read_only_fields = ['block_wing_name', 'owner_username']
