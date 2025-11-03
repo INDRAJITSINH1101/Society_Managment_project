@@ -4,9 +4,10 @@ from rest_framework.response import Response
 from rest_framework import status
 from .models import Society,MEMBER,User,ADMIN,SUBADMIN,STAFF,BlockWing,Flat
 from .serializers import SocirtySerializer,UserCreateSerializer,UserSerializer,BlockWingSerializer,FlatSerializer
-from .permissions import IsAdmin,IsAdminOrSubadmin
+from .permissions import IsAdmin,IsAdminOrSubadmin,IsAdminOrOwner
 from .utils import CustomResponse
 from rest_framework.permissions import AllowAny
+from rest_framework.generics import get_object_or_404
 
 # Create your views here.
 
@@ -36,6 +37,43 @@ class SocietyListCreateView(APIView):
       data=serializer.errors,
       http_status=status.HTTP_400_BAD_REQUEST
     )
+  
+class SocietyRetrieveUpdateDestroyView(APIView):
+   permission_classes = [IsAdminOrOwner]
+
+   def get_object(self,pk):
+      return get_object_or_404(Society, pk=pk)
+   
+   def get(self, request, pk, *args, **kwargs):
+      society = self.get_object(pk=pk)
+      serializer = SocirtySerializer(society)
+      return CustomResponse.success(
+         message="Successfully retrived society details...",
+         data=serializer.data
+      )
+   
+   def put(self, request, pk, *args, **kwargs):
+      society = self.get_object(pk)
+      serializer = SocirtySerializer(society, data=request.data, partial=True)
+      if serializer.is_valid():
+         serializer.save()
+         return CustomResponse.success(
+            message="Society Updated Successfully...",
+            data= serializer.data
+         )
+      return CustomResponse.error(
+         message="Validation Failed...",
+         data=serializer.errors
+      )
+   
+   def delete(self, request, pk, *args, **kwargs):
+      society = self.get_object(pk)
+      society.delete()
+      return CustomResponse.success(
+         message="Society Deleted Successfully...",
+         http_status=status.HTTP_204_NO_CONTENT
+      )
+
 
 class UserRegisterView(APIView):
   permission_classes = [AllowAny]
@@ -119,6 +157,45 @@ class UserListCreateView(APIView):
       http_status=status.HTTP_400_BAD_REQUEST
     )
   
+class UserRetrieveUpdateDestroyView(APIView):
+    permission_classes = [IsAdminOrOwner] 
+
+    def get_object(self, pk):
+        return get_object_or_404(User, pk=pk)
+
+    def get(self, request, pk, *args, **kwargs):
+        user = self.get_object(pk=pk)
+        self.check_object_permissions(request, user)
+        serializer = UserSerializer(user)
+        return CustomResponse.success(
+            message="Successfully retrieved user details...",
+            data=serializer.data
+        )
+
+    def put(self, request, pk, *args, **kwargs):
+        user = self.get_object(pk)
+        self.check_object_permissions(request, user)
+        serializer = UserSerializer(user, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return CustomResponse.success(
+               message="User Updated Successfully...", 
+               data=serializer.data
+            )
+        return CustomResponse.error(
+           message="Validation Failed...", 
+           data=serializer.errors
+        )
+
+    def delete(self, request, pk, *args, **kwargs):
+        user = self.get_object(pk)
+        self.check_object_permissions(request, user)
+        user.delete()
+        return CustomResponse.success(
+            message="User Deleted Successfully...",
+            http_status=status.HTTP_204_NO_CONTENT
+        )
+
 class BlockWingListCreateView(APIView):
    permission_classes = [IsAdminOrSubadmin]
 
@@ -151,6 +228,43 @@ class BlockWingListCreateView(APIView):
         http_status=status.HTTP_400_BAD_REQUEST
       )
    
+class BlockWingRetrieveUpdateDestroyView(APIView):
+    permission_classes = [IsAdminOrSubadmin] # Admin/Subadmin can manage
+
+    def get_object(self, pk):
+        return get_object_or_404(BlockWing, pk=pk)
+    
+    def get(self, request, pk, *args, **kwargs):
+        block = self.get_object(pk=pk)
+        serializer = BlockWingSerializer(block)
+        return CustomResponse.success(
+           message="Successfully retrieved block/wing details...", 
+           data=serializer.data
+        )
+
+    def put(self, request, pk, *args, **kwargs):
+        block = self.get_object(pk)
+        serializer = BlockWingSerializer(block, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return CustomResponse.success(
+               message="Block/Wing Updated Successfully...", 
+               data=serializer.data
+            )
+        return CustomResponse.error(
+           message="Validation Failed...", 
+           data=serializer.errors
+        )
+        
+    def delete(self, request, pk, *args, **kwargs):
+        block = self.get_object(pk)
+        block.delete()
+        return CustomResponse.success(
+           message="Block/Wing Deleted Successfully...", 
+           http_status=status.HTTP_204_NO_CONTENT
+        )
+   
+
 class FlatListCreateView(APIView):
     permission_classes = [IsAdminOrSubadmin]
 
@@ -180,4 +294,40 @@ class FlatListCreateView(APIView):
             message="Validation Failed...",
             data=serializer.errors,
             http_status=status.HTTP_400_BAD_REQUEST
+        )
+    
+class FlatRetrieveUpdateDestroyView(APIView):
+    permission_classes = [IsAdminOrSubadmin] 
+
+    def get_object(self, pk):
+        return get_object_or_404(Flat, pk=pk)
+
+    def get(self, request, pk, *args, **kwargs):
+        flat = self.get_object(pk=pk)
+        serializer = FlatSerializer(flat)
+        return CustomResponse.success(
+           message="Successfully retrieved flat details...", 
+           data=serializer.data
+        )
+
+    def put(self, request, pk, *args, **kwargs):
+        flat = self.get_object(pk)
+        serializer = FlatSerializer(flat, data=request.data,partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return CustomResponse.success(
+               message="Flat Updated Successfully...", 
+               data=serializer.data
+            )
+        return CustomResponse.error(
+           message="Validation Failed...", 
+           data=serializer.errors
+        )
+
+    def delete(self, request, pk, *args, **kwargs):
+        flat = self.get_object(pk)
+        flat.delete()
+        return CustomResponse.success(
+           message="Flat Deleted Successfully...", 
+           http_status=status.HTTP_204_NO_CONTENT
         )

@@ -17,3 +17,9 @@ class IsAdminOrSubadmin(BasePermission):
 class IsMember(BasePermission):
   def has_permission(self, request, view):
     return bool(request.user and request.user.is_authenticated and request.user.role == MEMBER)
+  
+class IsAdminOrOwner(BasePermission):
+  def has_object_permission(self, request, view, obj):
+    if request.user and request.user.is_authenticated and request.user.role == ADMIN:
+      return True
+    return obj == request.user

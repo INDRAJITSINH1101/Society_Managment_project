@@ -42,8 +42,13 @@ class BlockWingSerializer(serializers.ModelSerializer):
 
 class FlatSerializer(serializers.ModelSerializer):
   block_wing_name = serializers.ReadOnlyField(source='block_wing.name')
-  owner_username = serializers.ReadOnlyField(source='owner.username')
+  owner = serializers.SlugRelatedField(
+    queryset=User.objects.all(), 
+    slug_field='username',       
+    required=False,              
+    allow_null=True              
+  )
   class Meta:
     model = Flat
-    fields = ['id', 'block_wing', 'block_wing_name', 'flat_number', 'owner', 'owner_username']
+    fields = ['id', 'block_wing', 'block_wing_name', 'flat_number', 'owner']
     read_only_fields = ['block_wing_name', 'owner_username']
