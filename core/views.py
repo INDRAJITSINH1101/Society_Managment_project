@@ -2,9 +2,19 @@ from django.shortcuts import render
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from .models import Society,MEMBER,User,ADMIN,SUBADMIN,STAFF,BlockWing,Flat
-from .serializers import SocirtySerializer,UserCreateSerializer,UserSerializer,BlockWingSerializer,FlatSerializer
-from .permissions import IsAdmin,IsAdminOrSubadmin,IsAdminOrOwner
+from .models import (
+   Society,MEMBER,
+   User,ADMIN,SUBADMIN,
+   STAFF,BlockWing,Flat
+   )
+from .serializers import (
+  SocirtySerializer,UserCreateSerializer,
+  UserSerializer,BlockWingSerializer,
+  FlatSerializer
+  )
+from .permissions import (
+   IsAdmin,IsAdminOrSubadmin,IsAdminOrOwner
+   )
 from .utils import CustomResponse
 from rest_framework.permissions import AllowAny
 from rest_framework.generics import get_object_or_404
@@ -73,7 +83,6 @@ class SocietyRetrieveUpdateDestroyView(APIView):
          message="Society Deleted Successfully...",
          http_status=status.HTTP_204_NO_CONTENT
       )
-
 
 class UserRegisterView(APIView):
   permission_classes = [AllowAny]
@@ -166,6 +175,11 @@ class UserRetrieveUpdateDestroyView(APIView):
     def get(self, request, pk, *args, **kwargs):
         user = self.get_object(pk=pk)
         self.check_object_permissions(request, user)
+        data = request.data.copy()
+        is_admin_or_subadmin = request.user and request.user.is_authenticated and request.user.role in [ADMIN, SUBADMIN]
+
+        if 'is_approved' in data and not is_admin_or_subadmin:
+           del data['is_approved']
         serializer = UserSerializer(user)
         return CustomResponse.success(
             message="Successfully retrieved user details...",
@@ -229,7 +243,7 @@ class BlockWingListCreateView(APIView):
       )
    
 class BlockWingRetrieveUpdateDestroyView(APIView):
-    permission_classes = [IsAdminOrSubadmin] # Admin/Subadmin can manage
+    permission_classes = [IsAdminOrSubadmin] 
 
     def get_object(self, pk):
         return get_object_or_404(BlockWing, pk=pk)
@@ -264,7 +278,6 @@ class BlockWingRetrieveUpdateDestroyView(APIView):
            http_status=status.HTTP_204_NO_CONTENT
         )
    
-
 class FlatListCreateView(APIView):
     permission_classes = [IsAdminOrSubadmin]
 

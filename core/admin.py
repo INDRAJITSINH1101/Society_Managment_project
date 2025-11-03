@@ -5,9 +5,9 @@ from .models import User,Society,BlockWing,Flat
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
-  list_display = ('id','username','email','role','is_staff','is_superuser')
+  list_display = ('id','username','email','role','is_staff','is_superuser','mobile_number','address')
   list_filter = ('role','is_staff','is_superuser')
-  search_fields = ('username','email')
+  search_fields = ('username','email','mobile_number')
 
 @admin.register(Society)
 class SocietyAdmin(admin.ModelAdmin):

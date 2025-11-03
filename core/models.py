@@ -19,6 +19,7 @@ class CustomUserManager(BaseUserManager):
     def create_user(self, username, email, password, **extra_fields):
       if not email:
           raise ValueError(('The Email must be set'))
+      extra_fields.setdefault('is_approved', False)
       email = self.normalize_email(email)
       user = self.model(username=username, email=email, **extra_fields)
       user.set_password(password)
@@ -30,6 +31,7 @@ class CustomUserManager(BaseUserManager):
       extra_fields.setdefault('is_superuser', True)
       extra_fields.setdefault('is_active', True)
       extra_fields.setdefault('role', ADMIN) 
+      extra_fields.setdefault('is_approved', True)
 
       if extra_fields.get('is_staff') is not True:
           raise ValueError(('Superuser must have is_staff=True.'))
@@ -42,8 +44,12 @@ class CustomUserManager(BaseUserManager):
 
 class User(AbstractUser):
   role = models.PositiveSmallIntegerField(choices=ROLE_CHOICES, default=MEMBER)
+  is_approved = models.BooleanField(default=False)
   groups = models.ManyToManyField(Group, related_name='core_user_set', blank=True)
   user_permissions = models.ManyToManyField(Permission, related_name='core_user_perm_set', blank=True)
+  mobile_number = models.CharField(max_length=15, unique=True, null=True, blank=True)
+  address = models.TextField(null=True, blank=True)
+  permanent_address = models.TextField(null=True, blank=True)
 
   objects = CustomUserManager()
 
