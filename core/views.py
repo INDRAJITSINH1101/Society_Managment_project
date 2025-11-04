@@ -18,6 +18,7 @@ from .permissions import (
 from .utils import CustomResponse
 from rest_framework.permissions import AllowAny
 from rest_framework.generics import get_object_or_404
+from django.db.models import Q
 
 # Create your views here.
 
@@ -47,6 +48,27 @@ class SocietyListCreateView(APIView):
       data=serializer.errors,
       http_status=status.HTTP_400_BAD_REQUEST
     )
+
+  def delete(self, request, *args, **kwargs): 
+      ids = request.data.get('ids', [])
+      if not isinstance(ids, list) or not all(isinstance(i, (int, str)) for i in ids):
+          return CustomResponse.error(
+              message="Invalid data format. 'ids' must be a list of IDs.",
+              http_status=status.HTTP_400_BAD_REQUEST
+          )
+      
+      delete_count, _ = Society.objects.filter(id__in=ids).delete()
+      
+      if delete_count == 0:
+           return CustomResponse.error(
+                message="No Society found with the provided IDs.",
+                http_status=status.HTTP_404_NOT_FOUND
+            )
+
+      return CustomResponse.success(
+          message=f"{delete_count} Societies deleted successfully...",
+          http_status=status.HTTP_204_NO_CONTENT
+      )
   
 class SocietyRetrieveUpdateDestroyView(APIView):
    permission_classes = [IsAdminOrOwner]
@@ -242,6 +264,27 @@ class BlockWingListCreateView(APIView):
         http_status=status.HTTP_400_BAD_REQUEST
       )
    
+   def delete(self, request, *args, **kwargs):
+      ids = request.data.get('ids', [])
+      if not isinstance(ids, list) or not all(isinstance(i, (int,str))for i in ids):
+         return CustomResponse.error(
+            message="Invalid data format. 'ids' must be a list of IDs.",
+            http_status=status.HTTP_400_BAD_REQUEST
+         )
+      
+      delete_count, _ = BlockWing.objects.filter(id__in=ids).delete()
+
+      if delete_count == 0:
+         return CustomResponse.error(
+                message="No Block/Wing found with the provided IDs.",
+                http_status=status.HTTP_404_NOT_FOUND
+            )
+      
+      return CustomResponse.success(
+          message=f"{delete_count} Blocks/Wings deleted successfully...",
+          http_status=status.HTTP_204_NO_CONTENT
+      )
+   
 class BlockWingRetrieveUpdateDestroyView(APIView):
     permission_classes = [IsAdminOrSubadmin] 
 
@@ -308,6 +351,27 @@ class FlatListCreateView(APIView):
             data=serializer.errors,
             http_status=status.HTTP_400_BAD_REQUEST
         )
+    
+    def delete(self, request, *args, **kwargs):
+      ids = request.data.get('ids', [])
+      if not isinstance(ids, list) or not all(isinstance(i, (int, str)) for i in ids):
+          return CustomResponse.error(
+              message="Invalid data format. 'ids' must be a list of IDs.",
+              http_status=status.HTTP_400_BAD_REQUEST
+          )
+      
+      delete_count, _ = Flat.objects.filter(id__in=ids).delete()
+      
+      if delete_count == 0:
+           return CustomResponse.error(
+                message="No Flat found with the provided IDs.",
+                http_status=status.HTTP_404_NOT_FOUND
+            )
+
+      return CustomResponse.success(
+          message=f"{delete_count} Flats deleted successfully...",
+          http_status=status.HTTP_204_NO_CONTENT
+      )
     
 class FlatRetrieveUpdateDestroyView(APIView):
     permission_classes = [IsAdminOrSubadmin] 

@@ -57,7 +57,7 @@ class User(AbstractUser):
     verbose_name = "System User"
 
 class Society(models.Model):
-  name = models.CharField(max_length=100, unique=False)
+  name = models.CharField(max_length=100, unique=True)
   address = models.TextField()
 
   def __str__(self):
@@ -65,7 +65,7 @@ class Society(models.Model):
   
 class BlockWing(models.Model):
     society = models.ForeignKey(Society, on_delete=models.CASCADE, related_name='blocks_wings')
-    name = models.CharField(max_length=50) # e.g., 'A Wing', 'Block 1'
+    name = models.CharField(max_length=50) 
 
     class Meta:
       unique_together = ('society', 'name')
@@ -76,7 +76,7 @@ class BlockWing(models.Model):
     
 class Flat(models.Model):
     block_wing = models.ForeignKey(BlockWing, on_delete=models.CASCADE, related_name='flats')
-    flat_number = models.CharField(max_length=20)
+    flat_number = models.CharField(max_length=20,unique=True)
     owner = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='owned_flats')
 
     class Meta:
